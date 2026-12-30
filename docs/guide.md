@@ -96,8 +96,9 @@ Bloom's settings page (*Dashboard → Bloom*) has six tabs: **My friends**, **Ac
    fingerprint.
 
 **Activity** shows what is streamed between your server and your friends: who plays what right now (a friend's player
-reading one of your movies, their server relaying it, one of your users playing one of theirs), how long, how much was
-read, and what ended. Jellyfin's dashboard shows none of a friend's playback of your items: it is not one of its
+reading one of your movies, their server relaying it, one of your users playing one of theirs), how long it lasted,
+how much this server read for it (counted as it is sent, so a little ahead of what a slow player has received), and
+what ended. Jellyfin's dashboard shows none of a friend's playback of your items: it is not one of its
 sessions. How a stream travels is read from the client's name, which is a guess. The page refreshes it every 10
 seconds while it is open, and the server's log says when each stream starts and ends. Nothing is kept across a
 restart.

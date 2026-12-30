@@ -1083,7 +1083,7 @@
                 if (live) {
                     when = '<span class="bloom-live"></span>' + esc(t('activityFor', fmtClock(Date.now() - new Date(s.Started).getTime())));
                 } else {
-                    when = esc(t('activityLasted', fmtClock(new Date(s.Ended).getTime() - new Date(s.Started).getTime()), fmtAgo(s.Ended)));
+                    when = esc(t('activityLasted', fmtClock(new Date(s.LastActivity).getTime() - new Date(s.Started).getTime()), fmtAgo(s.Ended)));
                 }
                 var who = s.Inbound
                     ? esc(s.Peer)

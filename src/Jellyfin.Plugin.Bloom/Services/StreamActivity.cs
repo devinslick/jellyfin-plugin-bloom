@@ -367,7 +367,9 @@ public sealed class StreamActivity
             return;
         }
 
-        var minutes = Math.Max(0, (now - stream.Started).TotalMinutes);
+        // How long it lasted: to the last request (or Jellyfin's last report), not to the moment the stream was
+        // let go after the idle window.
+        var minutes = Math.Max(0, (stream.LastActivity - stream.Started).TotalMinutes);
         if (stream.Inbound)
         {
             _logger.LogInformation(

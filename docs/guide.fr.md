@@ -101,8 +101,9 @@ La page de réglages de Bloom (*Tableau de bord → Bloom*) a six onglets : **Me
    vous êtes devenus amis et son empreinte.
 
 **Activité** montre ce qui est diffusé entre votre serveur et ses amis : qui lit quoi en ce moment (le lecteur d'un
-ami lisant l'un de vos films, son serveur le relayant, un de vos utilisateurs lisant l'un des siens), depuis combien
-de temps, combien a été lu, et ce qui est terminé. Le tableau de bord de Jellyfin ne montre rien de la lecture de vos
+ami lisant l'un de vos films, son serveur le relayant, un de vos utilisateurs lisant l'un des siens), combien de temps
+cela a duré, combien ce serveur a lu pour lui (compté à l'envoi, donc un peu en avance sur ce qu'un lecteur lent a
+reçu), et ce qui est terminé. Le tableau de bord de Jellyfin ne montre rien de la lecture de vos
 éléments par un ami : ce n'est pas une de ses sessions. La façon dont un flux voyage se lit dans le nom du client, ce
 qui est une supposition. La page l'actualise toutes les 10 secondes tant qu'elle est ouverte, et le journal du
 serveur dit quand chaque flux commence et se termine. Rien n'est conservé d'un redémarrage à l'autre.
