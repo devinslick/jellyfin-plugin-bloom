@@ -85,6 +85,8 @@ public class StreamActivityTests
         Assert.Same(stream, finished);
         Assert.Equal("Finished", finished.Reason);
         Assert.Equal(_t0.AddSeconds(31), finished.EndedAt);
+        // Its length is measured to its last request, not to the idle window after it (what the log line says).
+        Assert.Equal(_t0, finished.LastActivity);
     }
 
     [Fact]

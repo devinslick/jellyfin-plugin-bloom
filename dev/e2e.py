@@ -908,6 +908,19 @@ def main():
         print("     activity:", given[0]["Route"], "·", given[0]["Requests"], "requests ·", given[0]["Bytes"], "bytes ·", given[0]["Client"])
         check(given[0]["Requests"] >= 5 and given[0]["Bytes"] >= 3 * len(original) + 2000, "… counting every request it sent (relayed, downloaded, read directly)")
         check(given[0]["Bytes"] < 4 * len(original), "… and nothing it did not send")
+
+    # One of Bob's users plays a friend's movie: his Jellyfin reports it like any playback, and Bloom adds the friend and the route.
+    play = {"itemId": movie["Id"], "mediaSourceId": source["Id"], "playSessionId": "e2e-play-1", "positionTicks": 0, "isPaused": False, "canSeek": True, "playMethod": "DirectStream"}
+    code, _ = api("bob", "POST", f"/Sessions/Playing?userId={SERVERS['bob']['user']}", play)
+    check(code == 204, "Bob's Jellyfin takes a playback report for Alice's movie")
+    code, activity = api("bob", "GET", "/Bloom/Admin/Streams")
+    mine = [s for s in (activity or {}).get("Active", []) if not s["Inbound"] and s["Item"] == "Le Grand Test"]
+    check(code == 200 and len(mine) == 1 and mine[0]["PeerId"] == alice_id and mine[0]["Route"] == "DirectStream" and mine[0]["User"] == "admin",
+          "… and Bob's Bloom shows his admin playing it from Alice, remuxed by his server")
+    code, _ = api("bob", "POST", f"/Sessions/Playing/Stopped?userId={SERVERS['bob']['user']}", dict(play, positionTicks=600000000, playedToCompletion=True))
+    code, activity = api("bob", "GET", "/Bloom/Admin/Streams")
+    ended = [s for s in (activity or {}).get("Recent", []) if not s["Inbound"] and s["Item"] == "Le Grand Test"]
+    check(len(ended) == 1 and ended[0]["Reason"] == "Finished", "… and it ends as finished when the report says it was watched to the end")
     tampered = direct[:-3] + ("AAA" if not direct.endswith("AAA") else "BBB")
     code, _, _ = request(tampered.split("/Bloom")[0], "GET", "/Bloom" + tampered.split("/Bloom", 1)[1], raw=True)
     check(code == 403, "jeton modifié → refusé")
