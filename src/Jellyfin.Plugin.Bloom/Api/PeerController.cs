@@ -45,6 +45,7 @@ public class PeerController : ControllerBase
     private readonly FederationPaths _paths;
     private readonly ILibraryManager _libraryManager;
     private readonly ITrickplayManager _trickplay;
+    private readonly StreamActivity _activity;
     private readonly ILogger<PeerController> _logger;
 
     /// <summary>
@@ -60,6 +61,7 @@ public class PeerController : ControllerBase
     /// <param name="paths">Paths.</param>
     /// <param name="libraryManager">Library manager.</param>
     /// <param name="trickplay">Jellyfin's trickplay files.</param>
+    /// <param name="activity">What is streamed between this server and its friends.</param>
     /// <param name="logger">Logger.</param>
     public PeerController(
         FederationStore store,
@@ -72,6 +74,7 @@ public class PeerController : ControllerBase
         FederationPaths paths,
         ILibraryManager libraryManager,
         ITrickplayManager trickplay,
+        StreamActivity activity,
         ILogger<PeerController> logger)
     {
         _store = store;
@@ -84,6 +87,7 @@ public class PeerController : ControllerBase
         _paths = paths;
         _libraryManager = libraryManager;
         _trickplay = trickplay;
+        _activity = activity;
         _logger = logger;
     }
 
@@ -372,12 +376,32 @@ public class PeerController : ControllerBase
             return NotFound();
         }
 
-        if (HttpMethods.IsGet(Request.Method) && (!Request.Headers.TryGetValue("Range", out var range) || range.ToString().StartsWith("bytes=0-", StringComparison.Ordinal)))
+        if (HttpMethods.IsHead(Request.Method))
         {
-            _logger.LogInformation("Bloom: {Peer} is streaming {Item}", peer.Name, video.Name);
+            // A probe (is it there, how long is it): nothing is read, nothing to show.
+            return PhysicalFile(video.Path, MimeTypes.GetMimeType(video.Path), enableRangeProcessing: true);
         }
 
-        return PhysicalFile(video.Path, MimeTypes.GetMimeType(video.Path), enableRangeProcessing: true);
+        // What goes out is counted: the activity page shows who reads what, and the log says when it starts and ends.
+        // Jellyfin seeks the file to the start of the range asked for and copies what it needs, so counting the reads
+        // counts what was sent; the response's Content-Length says what was promised.
+        var stream = _activity.InboundStarted(peer, video, Request.Headers.UserAgent.ToString(), HttpContext.Connection.RemoteIpAddress?.ToString());
+        var response = Response;
+        var file = new StreamActivity.CountingReadStream(
+            new FileStream(video.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan),
+            _activity,
+            stream,
+            () => response.ContentLength);
+        response.OnCompleted(
+            state =>
+            {
+                var (tracked, counting) = ((StreamActivity.TrackedStream, StreamActivity.CountingReadStream))state;
+                _activity.RequestEnded(tracked, counting.ReadBytes, counting.PromisedBytes);
+                counting.Dispose();
+                return Task.CompletedTask;
+            },
+            (stream, file));
+        return File(file, MimeTypes.GetMimeType(video.Path), enableRangeProcessing: true);
     }
 
     /// <summary>

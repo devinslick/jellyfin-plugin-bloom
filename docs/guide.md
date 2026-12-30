@@ -71,8 +71,8 @@ folder inside Jellyfin's plugin folder, then restart Jellyfin:
 
 ## The settings page
 
-Bloom's settings page (*Dashboard → Bloom*) has five tabs: **My friends**, **Add a friend**, **This server**,
-**Libraries** and **Radarr and Sonarr**.
+Bloom's settings page (*Dashboard → Bloom*) has six tabs: **My friends**, **Activity**, **Add a friend**,
+**This server**, **Libraries** and **Radarr and Sonarr**.
 
 1. **This server.** Enter your server's **public URL** (for example `https://jellyfin.example.com`, see
    [Networking](#networking)) and the name your friends will see.
@@ -94,6 +94,13 @@ Bloom's settings page (*Dashboard → Bloom*) has five tabs: **My friends**, **A
 
    Below are **Sync now**, **Pause** (both ways) and **Remove**, with the date you became friends and their
    fingerprint.
+
+**Activity** shows what is streamed between your server and your friends: who plays what right now (a friend's player
+reading one of your movies, their server relaying it, one of your users playing one of theirs), how long, how much was
+read, and what ended. Jellyfin's dashboard shows none of a friend's playback of your items: it is not one of its
+sessions. How a stream travels is read from the client's name, which is a guess. The page refreshes it every 10
+seconds while it is open, and the server's log says when each stream starts and ends. Nothing is kept across a
+restart.
 
 **Libraries** sets how their items arrive in yours (what you already have, versions, badges, intros). Sync
 settings are under *Dashboard → Scheduled tasks → Bloom*.

@@ -93,7 +93,7 @@ public sealed class AutoUpdateTests : IDisposable
     [Fact]
     public async Task SavingTheSettingsAppliesIt()
     {
-        var admin = new AdminController(_store, null!, null!, null!, null!, null!, null!, null!, _paths, null!, null!, null!, _autoUpdate, null!, null!, null!, NullLogger<AdminController>.Instance);
+        var admin = new AdminController(_store, null!, null!, null!, null!, null!, null!, null!, _paths, null!, null!, null!, _autoUpdate, null!, null!, null!, null!, NullLogger<AdminController>.Instance);
 
         await admin.SaveSettings(new FederationSettings { AutoUpdate = false });
 

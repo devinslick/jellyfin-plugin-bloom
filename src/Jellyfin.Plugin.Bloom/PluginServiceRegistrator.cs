@@ -9,6 +9,7 @@ using Jellyfin.Plugin.Bloom.Services;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Events;
+using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Plugins;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -61,6 +62,10 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<SharedCopies>();
         serviceCollection.AddSingleton<FriendAccess>();
         serviceCollection.AddScoped<IEventConsumer<UserCreatedEventArgs>, FriendAccessForNewUsers>();
+        serviceCollection.AddSingleton<StreamActivity>();
+        serviceCollection.AddScoped<IEventConsumer<PlaybackStartEventArgs>, PlaybackActivity>();
+        serviceCollection.AddScoped<IEventConsumer<PlaybackProgressEventArgs>, PlaybackActivity>();
+        serviceCollection.AddScoped<IEventConsumer<PlaybackStopEventArgs>, PlaybackActivity>();
         serviceCollection.AddSingleton<FederatedPosterBadger>();
         serviceCollection.AddSingleton<VersionLinker>();
         serviceCollection.AddSingleton<PeerWaker>();

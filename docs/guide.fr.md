@@ -75,7 +75,7 @@ dossier `Bloom` du dossier des plugins de Jellyfin, puis redémarrez Jellyfin :
 
 ## La page de réglages
 
-La page de réglages de Bloom (*Tableau de bord → Bloom*) a cinq onglets : **Mes amis**, **Ajouter un ami**,
+La page de réglages de Bloom (*Tableau de bord → Bloom*) a six onglets : **Mes amis**, **Activité**, **Ajouter un ami**,
 **Ce serveur**, **Bibliothèques** et **Radarr et Sonarr**.
 
 1. **Ce serveur.** Indiquez l'**URL publique** de votre serveur (par exemple `https://jellyfin.exemple.fr`, voir
@@ -99,6 +99,13 @@ La page de réglages de Bloom (*Tableau de bord → Bloom*) a cinq onglets : **M
 
    En dessous : **Synchroniser**, **Mettre en pause** (dans les deux sens) et **Retirer**, avec la date à laquelle
    vous êtes devenus amis et son empreinte.
+
+**Activité** montre ce qui est diffusé entre votre serveur et ses amis : qui lit quoi en ce moment (le lecteur d'un
+ami lisant l'un de vos films, son serveur le relayant, un de vos utilisateurs lisant l'un des siens), depuis combien
+de temps, combien a été lu, et ce qui est terminé. Le tableau de bord de Jellyfin ne montre rien de la lecture de vos
+éléments par un ami : ce n'est pas une de ses sessions. La façon dont un flux voyage se lit dans le nom du client, ce
+qui est une supposition. La page l'actualise toutes les 10 secondes tant qu'elle est ouverte, et le journal du
+serveur dit quand chaque flux commence et se termine. Rien n'est conservé d'un redémarrage à l'autre.
 
 **Bibliothèques** règle comment ses éléments arrivent chez vous (ce que vous avez déjà, versions, badges, intros).
 La synchronisation se règle dans *Tableau de bord → Tâches planifiées → Bloom*.

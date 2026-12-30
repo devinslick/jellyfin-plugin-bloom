@@ -63,6 +63,8 @@
                 #BloomPage .bloom-peer:not([data-editing]) .bloom-savebar { display: none; }
                 @media (max-width: 40em) {
                     #BloomPage .bloom-friends-head, #BloomPage .bloom-peer-row { grid-template-columns: minmax(0, 1fr) auto 1.6em; padding-left: 1em; padding-right: 1em; }
+                    #BloomPage .bloom-stream { padding-left: 1em; padding-right: 1em; }
+                    #BloomPage .bloom-stream-sub { white-space: normal; overflow-wrap: anywhere; }
                     #BloomPage .bloom-col-share, #BloomPage .bloom-col-when { display: none; }
                     #BloomPage .bloom-peer-alert { display: block; }
                     #BloomPage .bloom-peer-panel { padding-left: 1em; padding-right: 1em; }
@@ -112,6 +114,15 @@
                 #BloomPage details.bloom-legacy summary { cursor: pointer; }
                 #BloomPage details.bloom-legacy[open] summary { margin-bottom: .6em; }
                 #BloomPage .bloom-shares { margin: .3em 0 .9em; }
+                /* Activity: what is streamed between this server and its friends, one row per stream. */
+                #BloomPage .bloom-streams { padding: .3em 0; overflow: hidden; }
+                #BloomPage .bloom-stream { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2em 1.2em; align-items: center; padding: .6em 1.4em; border-top: 1px solid rgba(128,128,128,.2); }
+                #BloomPage .bloom-stream:first-child { border-top: 0; }
+                #BloomPage .bloom-stream-main { min-width: 0; }
+                #BloomPage .bloom-stream-name { display: block; font-weight: 600; font-size: 1.02em; }
+                #BloomPage .bloom-stream-sub { display: block; font-size: .86em; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+                #BloomPage .bloom-stream-when { opacity: .7; font-size: .86em; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+                #BloomPage .bloom-live { display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: #4ade80; margin-right: .5em; vertical-align: middle; }
             </style>
 
             <div class="verticalSection">
@@ -122,6 +133,7 @@
             <!-- Tabs -->
             <div class="bloom-tabs" role="tablist">
                 <button type="button" class="bloom-tab bloom-tab-active" role="tab" id="bloomTab-friends" data-tab="friends" aria-controls="bloomPanel-friends" aria-selected="true"><span data-i18n="friendsTitle"></span><span class="bloom-tab-count" id="bloomFriendsCount"></span></button>
+                <button type="button" class="bloom-tab" role="tab" id="bloomTab-activity" data-tab="activity" aria-controls="bloomPanel-activity" aria-selected="false" tabindex="-1"><span data-i18n="activityTitle"></span><span class="bloom-tab-count" id="bloomActivityCount"></span></button>
                 <button type="button" class="bloom-tab" role="tab" id="bloomTab-add" data-tab="add" aria-controls="bloomPanel-add" aria-selected="false" tabindex="-1"><span data-i18n="tabAdd"></span></button>
                 <button type="button" class="bloom-tab" role="tab" id="bloomTab-server" data-tab="server" aria-controls="bloomPanel-server" aria-selected="false" tabindex="-1"><span data-i18n="thisServer"></span></button>
                 <button type="button" class="bloom-tab" role="tab" id="bloomTab-libraries" data-tab="libraries" aria-controls="bloomPanel-libraries" aria-selected="false" tabindex="-1"><span data-i18n="tabLibraries"></span></button>
@@ -137,6 +149,19 @@
                 </div>
                 <div class="bloom-card bloom-friends">
                     <div id="bloomPeers"><p class="bloom-muted bloom-friends-empty" data-i18n="loading"></p></div>
+                </div>
+            </div>
+
+            <!-- Activity: what is streamed between this server and its friends. Jellyfin's dashboard shows none of it. -->
+            <div class="bloom-panel bloom-hidden" role="tabpanel" id="bloomPanel-activity" data-panel="activity" aria-labelledby="bloomTab-activity">
+                <div class="bloom-card">
+                    <h3 data-i18n="activityNow"></h3>
+                    <p class="bloom-muted" data-i18n="activityHelp"></p>
+                    <div id="bloomActivityActive"><p class="bloom-muted bloom-friends-empty" data-i18n="loading"></p></div>
+                </div>
+                <div class="bloom-card">
+                    <h3 data-i18n="activityRecent"></h3>
+                    <div id="bloomActivityRecent"><p class="bloom-muted bloom-friends-empty" data-i18n="loading"></p></div>
                 </div>
             </div>
 
@@ -566,7 +591,38 @@
                     summaryFriends: '{0} from your friends',
                     summaryNew_one: '(including {0} you don\'t have)',
                     summaryNew_other: '(including {0} you don\'t have)',
-                    summaryHelp: 'Jellyfin\'s dashboard adds it all up: yours and every copy from your friends, even another version of something you have. A show you both have counts twice.'
+                    summaryHelp: 'Jellyfin\'s dashboard adds it all up: yours and every copy from your friends, even another version of something you have. A show you both have counts twice.',
+                    activityTitle: 'Activity',
+                    activityNow: 'Playing now',
+                    activityHelp: 'What is streamed between this server and its friends. Jellyfin\'s dashboard cannot show a friend playing one of your movies: their server, or their player, reads it with a token, which is not one of its sessions. How a stream travels is read from the client\'s name, which is a guess. Refreshed every 10 seconds while this page is open.',
+                    activityNone: 'Nothing is playing right now.',
+                    activityUnavailable: 'Could not read the activity.',
+                    activityRecent: 'Ended',
+                    activityRecentNone: 'Nothing since Jellyfin started.',
+                    activityUnknownUser: 'someone',
+                    activityFrom: 'from {0}',
+                    activityRequests_one: '{0} request',
+                    activityRequests_other: '{0} requests',
+                    activityFinishedIn: 'read to the end',
+                    activityFinishedOut: 'watched to the end',
+                    activityStoppedIn: 'stopped before the end',
+                    activityStoppedOut: 'stopped',
+                    activityDropped: 'no longer followed',
+                    activityFor: 'for {0}',
+                    activityLasted: 'lasted {0} · ended {1}',
+                    agoSeconds_one: '{0} second ago',
+                    agoSeconds_other: '{0} seconds ago',
+                    agoMinutes_one: '{0} minute ago',
+                    agoMinutes_other: '{0} minutes ago',
+                    agoHours_one: '{0} hour ago',
+                    agoHours_other: '{0} hours ago',
+                    route_Player: 'read by a player',
+                    route_Server: 'relayed by their server',
+                    route_Download: 'downloaded through Bloom',
+                    route_DirectPlay: 'read directly from the friend\'s server',
+                    route_DirectStream: 'remuxed by this server',
+                    route_Transcode: 'transcoded by this server',
+                    route_Unknown: 'played (how is unknown)'
                 },
                 fr: {
                     title: 'Bloom · fédération entre amis',
@@ -755,7 +811,38 @@
                     summaryFriends: '{0} de vos amis',
                     summaryNew_one: '(dont {0} que vous n\'avez pas)',
                     summaryNew_other: '(dont {0} que vous n\'avez pas)',
-                    summaryHelp: 'Le tableau de bord de Jellyfin additionne tout : vos éléments et chaque copie de vos amis, même une autre version de ce que vous avez. Une série que vous avez tous les deux compte deux fois.'
+                    summaryHelp: 'Le tableau de bord de Jellyfin additionne tout : vos éléments et chaque copie de vos amis, même une autre version de ce que vous avez. Une série que vous avez tous les deux compte deux fois.',
+                    activityTitle: 'Activité',
+                    activityNow: 'En lecture',
+                    activityHelp: 'Ce qui est diffusé entre ce serveur et ses amis. Le tableau de bord de Jellyfin ne peut pas montrer un ami qui regarde l\'un de vos films : son serveur, ou son lecteur, le lit avec un jeton, ce qui n\'est pas une de ses sessions. La façon dont un flux voyage se lit dans le nom du client, ce qui est une supposition. Actualisé toutes les 10 secondes tant que cette page est ouverte.',
+                    activityNone: 'Rien n\'est en cours de lecture pour le moment.',
+                    activityUnavailable: 'Impossible de lire l\'activité.',
+                    activityRecent: 'Terminés',
+                    activityRecentNone: 'Rien depuis le démarrage de Jellyfin.',
+                    activityUnknownUser: 'quelqu\'un',
+                    activityFrom: 'depuis {0}',
+                    activityRequests_one: '{0} requête',
+                    activityRequests_other: '{0} requêtes',
+                    activityFinishedIn: 'lu jusqu\'au bout',
+                    activityFinishedOut: 'vu jusqu\'au bout',
+                    activityStoppedIn: 'arrêté avant la fin',
+                    activityStoppedOut: 'arrêté',
+                    activityDropped: 'non suivi',
+                    activityFor: 'depuis {0}',
+                    activityLasted: 'durée {0} · terminé il y a {1}',
+                    agoSeconds_one: 'il y a {0} seconde',
+                    agoSeconds_other: 'il y a {0} secondes',
+                    agoMinutes_one: 'il y a {0} minute',
+                    agoMinutes_other: 'il y a {0} minutes',
+                    agoHours_one: 'il y a {0} heure',
+                    agoHours_other: 'il y a {0} heures',
+                    route_Player: 'lu par un lecteur',
+                    route_Server: 'relayé par son serveur',
+                    route_Download: 'téléchargé via Bloom',
+                    route_DirectPlay: 'lu directement depuis le serveur de l\'ami',
+                    route_DirectStream: 'remuxé par ce serveur',
+                    route_Transcode: 'transcodé par ce serveur',
+                    route_Unknown: 'lu (mode inconnu)'
                 }
             };
             var lang = 'en';
@@ -956,6 +1043,100 @@
                 return { mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska' }[ext] || '';
             }
 
+            // Activity: what is streamed between this server and its friends (refreshed while the page is shown).
+            var activity = null;
+            var activityTimer = null;
+
+            async function loadActivity() {
+                try {
+                    activity = await call('GET', 'Streams');
+                } catch (e) {
+                    activity = null;
+                }
+                renderActivity();
+            }
+
+            function fmtBytes(n) {
+                var gb = n / 1073741824;
+                if (gb >= 1) return gb.toLocaleString(lang, { maximumFractionDigits: 1 }) + ' GB';
+                var mb = n / 1048576;
+                if (mb >= 1) return mb.toFixed(mb >= 10 ? 0 : 1) + ' MB';
+                return Math.round(n / 1024) + ' KB';
+            }
+
+            function fmtClock(ms) {
+                var s = Math.max(0, Math.floor(ms / 1000));
+                var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+                var mm = (m < 10 ? '0' : '') + m, ss = (r < 10 ? '0' : '') + r;
+                return h ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+            }
+
+            function fmtAgo(value) {
+                var s = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
+                if (s < 60) return tn('agoSeconds', s, s);
+                if (s < 3600) return tn('agoMinutes', Math.floor(s / 60), Math.floor(s / 60));
+                return tn('agoHours', Math.floor(s / 3600), Math.floor(s / 3600));
+            }
+
+            function streamRow(s, live) {
+                var when;
+                if (live) {
+                    when = '<span class="bloom-live"></span>' + esc(t('activityFor', fmtClock(Date.now() - new Date(s.Started).getTime())));
+                } else {
+                    when = esc(t('activityLasted', fmtClock(new Date(s.Ended).getTime() - new Date(s.Started).getTime()), fmtAgo(s.Ended)));
+                }
+                var who = s.Inbound
+                    ? esc(s.Peer)
+                    : esc(s.User || t('activityUnknownUser')) + ' · ' + esc(t('activityFrom', s.Peer));
+                var details = [esc(t('route_' + (s.Route || 'Unknown')))];
+                if (s.Client) details.push(esc(s.Client));
+                if (s.Inbound) {
+                    details.push(esc(tn('activityRequests', s.Requests, s.Requests)));
+                    details.push(esc(fmtBytes(s.Bytes)));
+                }
+                if (!live && s.Reason) {
+                    var reason = s.Reason === 'Finished' ? (s.Inbound ? 'activityFinishedIn' : 'activityFinishedOut')
+                        : s.Reason === 'Stopped' ? (s.Inbound ? 'activityStoppedIn' : 'activityStoppedOut') : 'activityDropped';
+                    details.push(esc(t(reason)));
+                }
+                return '<div class="bloom-stream">' +
+                    '<div class="bloom-stream-main"><span class="bloom-stream-name">' + esc(s.Item) + '</span>' +
+                    '<span class="bloom-stream-sub">' + who + ' · ' + details.join(' · ') + '</span></div>' +
+                    '<div class="bloom-stream-when">' + when + '</div>' +
+                    '</div>';
+            }
+
+            function renderActivity() {
+                var active = (activity && activity.Active) || [];
+                var recent = (activity && activity.Recent) || [];
+                $('#bloomActivityCount').textContent = active.length ? String(active.length) : '';
+                var now = $('#bloomActivityActive');
+                if (!activity) {
+                    now.innerHTML = '<p class="bloom-msg error">' + esc(t('activityUnavailable')) + '</p>';
+                } else if (!active.length) {
+                    now.innerHTML = '<p class="bloom-muted bloom-friends-empty">' + esc(t('activityNone')) + '</p>';
+                } else {
+                    now.innerHTML = '<div class="bloom-streams">' + active.map(function (s) { return streamRow(s, true); }).join('') + '</div>';
+                }
+                var past = $('#bloomActivityRecent');
+                past.innerHTML = (activity && recent.length)
+                    ? '<div class="bloom-streams">' + recent.map(function (s) { return streamRow(s, false); }).join('') + '</div>'
+                    : '<p class="bloom-muted bloom-friends-empty">' + esc(t('activityRecentNone')) + '</p>';
+            }
+
+            function startActivityPolling() {
+                stopActivityPolling();
+                loadActivity();
+                activityTimer = setInterval(loadActivity, 10000);
+            }
+
+            function stopActivityPolling() {
+                if (activityTimer) {
+                    clearInterval(activityTimer);
+                    activityTimer = null;
+                }
+            }
+
             // Tabs: the one shown last time, else "My friends" (or "Add a friend" while there is none yet).
             var currentTab = null;
 
@@ -973,6 +1154,7 @@
                     panel.classList.toggle('bloom-hidden', panel.getAttribute('data-panel') !== name);
                 });
                 try { localStorage.setItem('bloom-tab', name); } catch (e) { /* private mode: not remembered */ }
+                if (name === 'activity' && activityTimer) loadActivity();
             }
 
             function firstTab() {
@@ -1624,7 +1806,12 @@
 
             page.addEventListener('pageshow', load);
             page.addEventListener('viewshow', load);
-            if (window.ApiClient) load();
+            page.addEventListener('viewshow', startActivityPolling);
+            page.addEventListener('viewhide', stopActivityPolling);
+            if (window.ApiClient) {
+                load();
+                startActivityPolling();
+            }
         })();
     </script>
 </div>

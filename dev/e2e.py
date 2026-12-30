@@ -899,6 +899,15 @@ def main():
     direct = source["Path"]
     code, body, _ = request(direct.split("/Bloom")[0], "GET", "/Bloom" + direct.split("/Bloom", 1)[1], raw=True)
     check(code == 200 and body == original, "lecture directe depuis Alice avec le jeton")
+
+    # Bloom's activity: what Alice gave Bob for this movie — every request counted (relayed, downloaded, read directly), nothing else.
+    code, activity = api("alice", "GET", "/Bloom/Admin/Streams")
+    given = [s for s in (activity or {}).get("Active", []) if s["Item"] == "Le Grand Test"]
+    check(code == 200 and len(given) == 1 and given[0]["PeerId"] == bob_id, "Alice's Bloom follows one stream of Le Grand Test for Bob")
+    if given:
+        print("     activity:", given[0]["Route"], "·", given[0]["Requests"], "requests ·", given[0]["Bytes"], "bytes ·", given[0]["Client"])
+        check(given[0]["Requests"] >= 5 and given[0]["Bytes"] >= 3 * len(original) + 2000, "… counting every request it sent (relayed, downloaded, read directly)")
+        check(given[0]["Bytes"] < 4 * len(original), "… and nothing it did not send")
     tampered = direct[:-3] + ("AAA" if not direct.endswith("AAA") else "BBB")
     code, _, _ = request(tampered.split("/Bloom")[0], "GET", "/Bloom" + tampered.split("/Bloom", 1)[1], raw=True)
     check(code == 403, "jeton modifié → refusé")

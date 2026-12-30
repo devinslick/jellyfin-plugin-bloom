@@ -48,6 +48,7 @@ public class AdminController : ControllerBase
     private readonly IUserManager _userManager;
     private readonly ILibraryManager _libraryManager;
     private readonly IServerApplicationHost _appHost;
+    private readonly StreamActivity _activity;
     private readonly ILogger<AdminController> _logger;
 
     /// <summary>
@@ -69,6 +70,7 @@ public class AdminController : ControllerBase
     /// <param name="userManager">User manager.</param>
     /// <param name="libraryManager">Library manager.</param>
     /// <param name="appHost">Application host.</param>
+    /// <param name="activity">What is streamed between this server and its friends.</param>
     /// <param name="logger">Logger.</param>
     public AdminController(
         FederationStore store,
@@ -87,6 +89,7 @@ public class AdminController : ControllerBase
         IUserManager userManager,
         ILibraryManager libraryManager,
         IServerApplicationHost appHost,
+        StreamActivity activity,
         ILogger<AdminController> logger)
     {
         _access = access;
@@ -105,6 +108,7 @@ public class AdminController : ControllerBase
         _libraries = libraries;
         _client = client;
         _appHost = appHost;
+        _activity = activity;
         _logger = logger;
     }
 
@@ -183,6 +187,14 @@ public class AdminController : ControllerBase
     /// <returns>The counts.</returns>
     [HttpGet("Library")]
     public ActionResult<LibrarySummaryCounts> Library() => _summary.Count();
+
+    /// <summary>
+    /// What is streamed right now between this server and its friends, and what ended. Jellyfin's dashboard cannot
+    /// show a friend reading one of our items: it is not one of its sessions. The page refreshes this while it is open.
+    /// </summary>
+    /// <returns>Active streams, then the ones that ended, newest first.</returns>
+    [HttpGet("Streams")]
+    public ActionResult<object> Streams() => _activity.Snapshot();
 
     /// <summary>
     /// Saves the settings.
