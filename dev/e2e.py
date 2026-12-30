@@ -906,8 +906,10 @@ def main():
     check(code == 200 and len(given) == 1 and given[0]["PeerId"] == bob_id, "Alice's Bloom follows one stream of Le Grand Test for Bob")
     if given:
         print("     activity:", given[0]["Route"], "·", given[0]["Requests"], "requests ·", given[0]["Bytes"], "bytes ·", given[0]["Client"])
+        # Relayed twice through Bob's ffmpeg (it probes the file before copying it), downloaded twice, read directly once,
+        # plus two 1,000-byte ranges: at least three files' worth, and no more than probing would read.
         check(given[0]["Requests"] >= 5 and given[0]["Bytes"] >= 3 * len(original) + 2000, "… counting every request it sent (relayed, downloaded, read directly)")
-        check(given[0]["Bytes"] < 4 * len(original), "… and nothing it did not send")
+        check(given[0]["Bytes"] < 6 * len(original), "… and nothing it did not send")
 
     # One of Bob's users plays a friend's movie: his Jellyfin reports it like any playback, and Bloom adds the friend and the route.
     play = {"itemId": movie["Id"], "mediaSourceId": source["Id"], "playSessionId": "e2e-play-1", "positionTicks": 0, "isPaused": False, "canSeek": True, "playMethod": "DirectStream"}
